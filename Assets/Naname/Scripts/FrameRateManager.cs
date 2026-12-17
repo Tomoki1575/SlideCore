@@ -11,7 +11,7 @@ public static class FrameRateManager
     private static void ApplyOnStartup()
     {
         ApplyFrameRateSetting(DefaultUseVSync, GetTargetFPSForThisDisplay());
-        Debug.Log($"[FrameRate] 起動時に適用しました vSync:{QualitySettings.vSyncCount} / target:{Application.targetFrameRate}");
+        Debug.Log($"[GameSetting] 起動時に適用しました vSync:{QualitySettings.vSyncCount} / target:{Application.targetFrameRate}");
     }
 
     /// <summary>

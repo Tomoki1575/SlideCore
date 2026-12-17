@@ -1,19 +1,19 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.UI;
 
 public class LaneScript : MonoBehaviour
 {
     public static LaneScript Instance { get; private set; }
 
-    [Header("”»’èƒAƒNƒeƒBƒu‚ÌF")]
-    [SerializeField] private Color activeColor = Color.white;
+    [Header("åˆ¤å®šã‚¢ã‚¯ãƒ†ã‚£ãƒ–æ™‚ã®è‰²")]
+    [SerializeField] private Color activeColor = Color.black;
 
-    [Header("”»’è”ñƒAƒNƒeƒBƒu‚ÌF")]
-    [SerializeField] private Color inActiveColor = Color.gray;
+    [Header("åˆ¤å®šéã‚¢ã‚¯ãƒ†ã‚£ãƒ–æ™‚ã®è‰²")]
+    [SerializeField] private Color inActiveColor = Color.white;
 
     private Image[] allLaneImages;
 
-    [Header("ŠeƒŒ[ƒ“‚ÌImage‚ğƒAƒ^ƒbƒ`")]
+    [Header("å„ãƒ¬ãƒ¼ãƒ³ã®Imageã‚’ã‚¢ã‚¿ãƒƒãƒ")]
     [SerializeField] private Image Lane0, Lane1, Lane2, Lane3, Lane4, Lane5;
 
     public static bool[] isActiveLane = new bool[6];
@@ -30,20 +30,20 @@ public class LaneScript : MonoBehaviour
     }
 
     /// <summary>
-    /// ƒŒ[ƒ“‚ğƒXƒ‰ƒCƒh‚³‚¹‚é
+    /// ãƒ¬ãƒ¼ãƒ³ã‚’ã‚¹ãƒ©ã‚¤ãƒ‰ã•ã›ã‚‹
     /// </summary>
     public void SlideLane(bool isRight)
     {
         if (isRight)
         {
-            if (isActiveLane[5]) return;   // ‰E’[‚ªŠù‚ÉƒAƒNƒeƒBƒu‚±‚êˆÈã‰E‚Ö‚Í•Ç
+            if (isActiveLane[5]) return;   // å³ç«¯ãŒæ—¢ã«ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ï¼ã“ã‚Œä»¥ä¸Šå³ã¸ã¯å£
 
             for (int i = 0; i < canInputLane.Length; i++)
                 canInputLane[i] += 1;
         }
         else
         {
-            if (isActiveLane[0]) return;   // ¶’[‚ªŠù‚ÉƒAƒNƒeƒBƒu‚±‚êˆÈã¶‚Ö‚Í•Ç
+            if (isActiveLane[0]) return;   // å·¦ç«¯ãŒæ—¢ã«ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ï¼ã“ã‚Œä»¥ä¸Šå·¦ã¸ã¯å£
 
             for (int i = 0; i < canInputLane.Length; i++)
                 canInputLane[i] -= 1;
@@ -53,7 +53,7 @@ public class LaneScript : MonoBehaviour
     }
 
     /// <summary>
-    /// ‘SƒŒ[ƒ“‚Ìó‘Ô‚ÆŒ©‚½–Ú‚ğAŒ»İ‚Ì“ü—Í‰Â”\ƒŒ[ƒ“‚É‡‚í‚¹‚ÄXV‚·‚é
+    /// å…¨ãƒ¬ãƒ¼ãƒ³ã®çŠ¶æ…‹ã¨è¦‹ãŸç›®ã‚’ã€ç¾åœ¨ã®å…¥åŠ›å¯èƒ½ãƒ¬ãƒ¼ãƒ³ã«åˆã‚ã›ã¦æ›´æ–°ã™ã‚‹
     /// </summary>
     private void ApplyActiveLanes()
     {
@@ -67,7 +67,7 @@ public class LaneScript : MonoBehaviour
     }
 
     /// <summary>
-    /// ƒŒ[ƒ“‚ªƒAƒNƒeƒBƒu‚©‚Ç‚¤‚©”»’f‚·‚é
+    /// ãƒ¬ãƒ¼ãƒ³ãŒã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‹ã©ã†ã‹åˆ¤æ–­ã™ã‚‹
     /// </summary>
     private bool IsLaneActive(int lane)
     {
@@ -84,7 +84,7 @@ public class LaneScript : MonoBehaviour
 
 
     /// <summary>
-    /// ƒŒ[ƒ“‚ªƒAƒNƒeƒBƒu‚©‚Ç‚¤‚©‚ğŒ©‚ÄAF‚ğ•Ï‚¦‚é
+    /// ãƒ¬ãƒ¼ãƒ³ãŒã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‹ã©ã†ã‹ã‚’è¦‹ã¦ã€è‰²ã‚’å¤‰ãˆã‚‹
     /// </summary>
     private void ChangeLaneColor(int lane, bool isActive)
     {

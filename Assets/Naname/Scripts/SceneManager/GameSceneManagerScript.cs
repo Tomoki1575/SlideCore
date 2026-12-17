@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 public enum GameState
@@ -102,8 +102,7 @@ public class GameSceneManagerScript : MonoBehaviour
     private void ChangeState(GameState next)
     {
         // 多重判定の対策
-        if (next == State)
-            return;
+        if (next == State) return;
 
         State = next;
         Debug.Log("[State] 現在のステート : " + State);
@@ -189,9 +188,7 @@ public class GameSceneManagerScript : MonoBehaviour
     /// </summary>
     private void AutoPause()
     {
-        if (State != GameState.Playing && State != GameState.Resuming)
-            return;
-
+        if (State != GameState.Playing && State != GameState.Resuming) return;
         OnPausePressed();
     }
 

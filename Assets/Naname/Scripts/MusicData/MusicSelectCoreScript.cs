@@ -1,108 +1,142 @@
+ï»¿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class MusicSelectCoreScript : MonoBehaviour
 {
     [SerializeField] private MusicDataList musicDataList;
     [SerializeField] private MusicSelection currentSelection;
 
-    [Header("“ïˆÕ“xƒ{ƒ^ƒ“")]
+    [Header("é›£æ˜“åº¦ãƒœã‚¿ãƒ³")]
     [SerializeField] private Button easyButton;
     [SerializeField] private Button normalButton;
     [SerializeField] private Button hardButton;
 
-    [Header("‹Èî•ñ")]
+    [SerializeField] private DifficultyButtonScript[] difficultyButtons;
+
+    [Header("æ›²æƒ…å ±")]
     [SerializeField] private TextMeshProUGUI titleText;
     [SerializeField] private TextMeshProUGUI artistText;
-     
-    [Header("“ïˆÕ“xƒ‰ƒxƒ‹")]
+
+    [Header("é›£æ˜“åº¦ãƒ©ãƒ™ãƒ«")]
     [SerializeField] private TextMeshProUGUI easyLabelText;
     [SerializeField] private TextMeshProUGUI normalLabelText;
     [SerializeField] private TextMeshProUGUI hardLabelText;
 
-    [Header("‹ÈƒŠƒXƒg")]
+    [Header("æ›²ãƒªã‚¹ãƒˆ")]
     [SerializeField] private GameObject songItemPrefab;
     [SerializeField] private Transform contentParent;
 
     [SerializeField] private BestScoreDisplayScript bestScoreDisplay;
 
+    private readonly List<SongItemScript> items = new List<SongItemScript>();
+
     private int currentIndex = 0;
+    private MusicDataManager.Difficulty currentDifficulty = MusicDataManager.Difficulty.Easy;
+    private MusicData music;
 
     private void Start()
     {
-        easyButton.onClick.AddListener(() => StartGame(MusicDataManager.Difficulty.Easy));
-        normalButton.onClick.AddListener(() => StartGame(MusicDataManager.Difficulty.Normal));
-        hardButton.onClick.AddListener(() => StartGame(MusicDataManager.Difficulty.Hard));
+        foreach (DifficultyButtonScript b in difficultyButtons)
+        {
+            b.SelfButton.onClick.AddListener(() => SelectDifficulty(b.Difficulty));
+        }
 
         BuildSongList();
         RefreshPanel();
     }
 
     /// <summary>
-    /// ‰æ–Ê‚ğXV(ƒZƒŒƒNƒgƒV[ƒ“ŠJn‚âA‹È‘I‘ğ‚É•Ê‚Ì‹È‚Ìƒ^ƒCƒgƒ‹‚ğ‰Ÿ‚·‚Æ‚«)
+    /// é›£æ˜“åº¦ã®ãƒœã‚¿ãƒ³ãŒæŠ¼ã•ã‚ŒãŸæ™‚ã€ç¾åœ¨ã®é›£æ˜“åº¦ã‚’è¨˜éŒ²ã—ãƒœã‚¿ãƒ³ã®è¦‹ãŸç›®ã‚’å¤‰æ›´ã™ã‚‹
+    /// </summary>
+    private void SelectDifficulty(MusicDataManager.Difficulty difficulty)
+    {
+        currentDifficulty = difficulty;
+
+        foreach (DifficultyButtonScript b in difficultyButtons)
+        {
+            b.SetSelected(b.Difficulty == currentDifficulty);
+        }
+
+        Debug.Log($"[MusicSelect] é¸æŠä¸­ã®é …ç›® / æ›²ï¼š{music} / é›£æ˜“åº¦ï¼š{currentDifficulty}");
+
+    }
+
+    /// <summary>
+    /// ç”»é¢ã‚’æ›´æ–°(ã‚»ãƒ¬ã‚¯ãƒˆã‚·ãƒ¼ãƒ³é–‹å§‹æ™‚ã‚„ã€æ›²é¸æŠæ™‚ã«åˆ¥ã®æ›²ã®ã‚¿ã‚¤ãƒˆãƒ«ã‚’æŠ¼ã™ã¨ã)
     /// </summary>
     private void RefreshPanel()
     {
-        if (musicDataList == null || musicDataList.allTracks == null || musicDataList.allTracks.Count == 0)
-            return;
+        if (musicDataList == null || musicDataList.allTracks == null || musicDataList.allTracks.Count == 0) return;
 
-        MusicData music = musicDataList.allTracks[currentIndex];
+        music = musicDataList.allTracks[currentIndex];
 
-        if (music == null)
-            return;
+        if (music == null) return;
 
         titleText.text = music.title;
         artistText.text = music.artist;
 
         PreviewSongScript.Instance.PlayPreviewSong(music);
 
-        bool hasAudio = music.audioClip != null;    // ‰¹Œ¹‚ª–³‚¢‹È‚Í‚»‚à‚»‚à—V‚×‚È‚¢
+        bool hasAudio = music.audioClip != null;    // éŸ³æºãŒç„¡ã„æ›²ã¯ãã‚‚ãã‚‚éŠã¹ãªã„
 
-        ApplyDifficulty(easyButton, easyLabelText, "Easy", music.chartEasy, music.levelEasy, hasAudio);
-        ApplyDifficulty(normalButton, normalLabelText, "Normal", music.chartNormal, music.levelNormal, hasAudio);
-        ApplyDifficulty(hardButton, hardLabelText, "Hard", music.chartHard, music.levelHard, hasAudio);
+        ApplyDifficultyText(easyButton, easyLabelText, "Easy", music.chartEasy, music.levelEasy, hasAudio);
+        ApplyDifficultyText(normalButton, normalLabelText, "Normal", music.chartNormal, music.levelNormal, hasAudio);
+        ApplyDifficultyText(hardButton, hardLabelText, "Hard", music.chartHard, music.levelHard, hasAudio);
 
-        if (bestScoreDisplay != null) 
+        if (bestScoreDisplay != null)
             bestScoreDisplay.Refresh(music);
+
+        Debug.Log($"[MusicSelect] é¸æŠä¸­ã®é …ç›® / æ›²ï¼š{music} / é›£æ˜“åº¦ï¼š{currentDifficulty}");
+
+        ApplySelectSongSprite();
     }
 
-    private void ApplyDifficulty(Button button, TextMeshProUGUI labelText, string difficultyName, TextAsset chart, int level, bool hasAudio)
+    /// <summary>
+    /// å„é›£æ˜“åº¦ã®é›£æ˜“åº¦ãƒ¬ãƒ™ãƒ«ã‚’é©å¿œ
+    /// </summary>
+    private void ApplyDifficultyText(Button button, TextMeshProUGUI labelText, string difficultyName, TextAsset chart, int level, bool hasAudio)
     {
         labelText.text = $"{difficultyName}  Lv.{level}\nGame Start!";
+
+        // æ›²ã®ãƒªã‚¹ãƒˆãŒç„¡ã‹ã£ãŸã‚‰ãƒœã‚¿ãƒ³ã‚’æŠ¼ã›ãªã„ã‚ˆã†ã«ã™ã‚‹
         button.interactable = hasAudio && (chart != null);
     }
 
     /// <summary>
-    /// ‹È‘I‘ğ‚ÌƒŠƒXƒg‚ğ¶¬
+    /// æ›²é¸æŠã®ãƒªã‚¹ãƒˆã‚’ç”Ÿæˆ
     /// </summary>
     private void BuildSongList()
     {
-        if (musicDataList == null || musicDataList.allTracks == null)
-        {
-            return;
-        }
+        if (musicDataList == null || musicDataList.allTracks == null) return;        
 
-        // è‚Å’u‚¢‚½ƒeƒXƒg—pƒAƒCƒeƒ€‚ªc‚Á‚Ä‚¢‚Ä‚à‘|œ‚·‚é
+        // æ‰‹ã§ç½®ã„ãŸãƒ†ã‚¹ãƒˆç”¨ã‚¢ã‚¤ãƒ†ãƒ ãŒæ®‹ã£ã¦ã„ã¦ã‚‚æƒé™¤ã™ã‚‹
         foreach (Transform child in contentParent)
         {
             Destroy(child.gameObject);
         }
+        items.Clear();
 
         for (int i = 0; i < musicDataList.allTracks.Count; i++)
         {
-            MusicData music = musicDataList.allTracks[i];
+            music = musicDataList.allTracks[i];
 
             if (music == null)
                 continue;
 
             GameObject item = Instantiate(songItemPrefab, contentParent);
+            SongItemScript songItem = item.GetComponent<SongItemScript>();
 
-            TextMeshProUGUI label = item.GetComponentInChildren<TextMeshProUGUI>();
+            if (songItem == null)
+            {
+                Debug.LogError("[Unassigned] songItemPrefabã«SongItemScriptãŒã‚¢ã‚¿ãƒƒãƒã•ã‚Œã¦ã„ã¾ã›ã‚“", this);
+                Destroy(item);
+                continue;
+            }
 
-            if (label != null)
-                label.text = music.title;
+            songItem.SetTitle(music.title);
+            items.Add(songItem);
 
             int index = i;
 
@@ -113,32 +147,46 @@ public class MusicSelectCoreScript : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// ç¾åœ¨é¸ã°ã‚Œã¦ã„ã‚‹æ›²ã«ã ã‘ã€ã€Œé¸æ›²ä¸­ã®èƒŒæ™¯ç”»åƒã€ã‚’é©å¿œã™ã‚‹
+    /// </summary>
+    public void ApplySelectSongSprite()
+    {
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (i == currentIndex)
+                items[i].SetSelected(true);
+
+            else
+                items[i].SetSelected(false);
+        }
+    }
+
+    /// <summary>
+    /// ã©ã®æ›²ãŒé¸ã°ã‚Œã¦ã„ã‚‹ã‹ã‚’åˆ¤åˆ¥
+    /// </summary>
     public void SelectMusic(int index)
     {
-        if (musicDataList == null || musicDataList.allTracks == null)
-            return;
+        if (musicDataList == null || musicDataList.allTracks == null) return;
 
-        if (index < 0 || index >= musicDataList.allTracks.Count)
-            return;
+        if (index < 0 || index >= musicDataList.allTracks.Count) return;
 
         currentIndex = index;
         RefreshPanel();
     }
 
     /// <summary>
-    /// ¡‘I‘ğ‚³‚ê‚Ä‚¢‚é‚Ì‚ª‰½‚Ì‹È‚ÅA‚Ç‚Ì“ïˆÕ“x‚È‚Ì‚©‚ğ”»’è‚µ‚½ŒãAƒQ[ƒ€‚ğŠJn‚·‚é
+    /// ä»Šé¸æŠã•ã‚Œã¦ã„ã‚‹ã®ãŒä½•ã®æ›²ã§ã€ã©ã®é›£æ˜“åº¦ãªã®ã‹ã‚’åˆ¤å®šã—ãŸå¾Œã€ã‚²ãƒ¼ãƒ ã‚’é–‹å§‹ã™ã‚‹
     /// </summary>
     private void StartGame(MusicDataManager.Difficulty difficulty)
     {
-        if (currentSelection == null || musicDataList == null || musicDataList.allTracks == null || currentIndex < 0 || currentIndex >= musicDataList.allTracks.Count)
-            return;
+        if (currentSelection == null || musicDataList == null || musicDataList.allTracks == null || currentIndex < 0 || currentIndex >= musicDataList.allTracks.Count) return;
+                
+        music = musicDataList.allTracks[currentIndex];
 
-        MusicData music = musicDataList.allTracks[currentIndex];
+        if (music == null) return;
 
-        if (music == null)
-            return;
-
-        // ‹¤—L‚Ì CurrentSelection ‚Éu¡‘I‚Î‚ê‚Ä‚¢‚é‚à‚Ìv‚ğ‘‚«‚Ş
+        // å…±æœ‰ã® CurrentSelection ã«ã€Œä»Šé¸ã°ã‚Œã¦ã„ã‚‹ã‚‚ã®ã€ã‚’æ›¸ãè¾¼ã‚€
         currentSelection.musicData = music;
         currentSelection.difficulty = difficulty;
 

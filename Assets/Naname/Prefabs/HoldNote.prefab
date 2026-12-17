@@ -67,7 +67,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e72e75f147748674a88eac8dd0ce57bd, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 38d9588bffc35ff4e8fae47e2cb97b2b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -94,6 +94,8 @@ MonoBehaviour:
   MyNotesType: 2
   IsRight: 0
   EndHitTime: 0
+  HoldBand: {fileID: 0}
+  HoldBaseOffsetY: 0
 --- !u!114 &7266558126377524585
 MonoBehaviour:
   m_ObjectHideFlags: 0

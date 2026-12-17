@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 public class JudgeUIScript : MonoBehaviour
@@ -101,7 +101,7 @@ public class JudgeUIScript : MonoBehaviour
 
         if (ResultCounterScript.CountCombo >= 2)
         {
-            comboText.text = $"<size=50%>COMBO</size>\n{ResultCounterScript.CountCombo}";
+            comboText.text = $"<size=30%>COMBO</size>\n{ResultCounterScript.CountCombo}";
 
             comboText.transform.localScale = Vector3.one * 1.6f;
         }
